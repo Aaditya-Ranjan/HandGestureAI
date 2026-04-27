@@ -1,0 +1,512 @@
+================================================================================
+                         PROJECT DOCUMENTATION
+================================================================================
+
+Course Code:    21CSP401L / 21CSP402L
+Course Title:   Project
+Project Title:  Real-Time Hand Gesture Recognition Using Computer Vision
+                and Deep Learning
+
+================================================================================
+                          MISSION STATEMENT
+================================================================================
+
+To develop an accessible, privacy-first, real-time hand gesture recognition
+system that enables touchless interaction through two operational modes —
+IoT Smart-Home Device Control and AI-Powered Conversational Chat — using
+computer vision (MediaPipe), rule-based gesture classification, and a locally
+hosted Large Language Model (Ollama/TinyLLaMA), empowering users with speech
+or motor disabilities to control their environment and communicate
+independently without any cloud dependency.
+
+================================================================================
+                   PROBLEM (OR) PRODUCT DESCRIPTION
+================================================================================
+
+Problem:
+--------
+People with speech disabilities, motor impairments, or situational limitations
+(e.g., hands occupied, sterile environments) face significant barriers in
+interacting with smart devices and communicating with others. Existing solutions
+are either voice-only (excluding non-verbal users), require expensive
+specialized hardware, or depend on cloud services that raise privacy concerns
+and fail without internet connectivity.
+
+Product:
+--------
+The "Hand Gesture AI System" is a desktop application that uses a standard
+webcam to recognize 11 distinct hand gestures in real-time at ~30 FPS and
+provides two operational modes:
+
+  Mode 1 — IoT Smart-Home Control:
+    Users control 6 simulated smart-home devices (light, fan, AC, TV, speaker,
+    security camera) through intuitive gestures. Thumbs up turns on lights,
+    fist turns off all devices, pointing cycles through devices, etc.
+
+  Mode 2 — LLaMA AI Chat:
+    Users build sentences gesture-by-gesture using a 9-page vocabulary system
+    (greetings, questions, actions, feelings, topics, and letter-spelling
+    pages). Constructed messages are sent to a local LLaMA model, and
+    responses are displayed and optionally spoken aloud via TTS.
+
+Key Differentiators:
+  • Dual-mode architecture (IoT + Chat) in a single unified interface
+  • Gesture-to-language pipeline with vocabulary pages, combos, and spelling
+  • Fully offline operation — no cloud APIs, no internet required
+  • Explainable rule-based classification (no black-box ML training needed)
+  • Temporal smoothing (7-frame buffer) and cooldown for practical usability
+  • Text-to-Speech output for accessibility
+
+================================================================================
+                      ASSUMPTIONS AND CONSTRAINTS
+================================================================================
+
+Assumptions:
+------------
+1. The user has access to a standard webcam (built-in or USB) with minimum
+   640×480 resolution.
+2. The system runs on a desktop/laptop with Python 3.10+ and at least 4 GB RAM.
+3. Adequate lighting conditions exist for hand detection (indoor lighting
+   sufficient).
+4. Users can form at least basic static hand gestures (11 gestures supported).
+5. For Mode 2 AI Chat, Ollama is optionally installed locally; the system
+   degrades gracefully with canned fallback responses if unavailable.
+6. Single-user operation — one hand detected at a time.
+
+Constraints:
+------------
+1. Only static hand gestures are recognized; dynamic/motion gestures (swipe,
+   wave) are not supported in the current version.
+2. Gesture recognition accuracy depends on lighting, hand orientation, and
+   background clutter.
+3. IoT devices are simulated (not connected to real hardware) — real
+   integration would require MQTT/Zigbee adapters.
+4. The LLM (TinyLLaMA) has limited context window (512 tokens) and response
+   quality compared to larger models.
+5. The system is Windows-focused (winsound for audio, pyttsx3 with Windows
+   voices).
+6. Maximum one hand tracked simultaneously (MEDIAPIPE_MAX_HANDS = 1).
+7. Gesture cooldown (1 second) limits the input speed for rapid interactions.
+
+================================================================================
+                            STAKEHOLDERS
+================================================================================
+
+1. Primary Users:
+   - People with speech disabilities (AAC — Augmentative & Alternative
+     Communication users)
+   - People with motor impairments requiring touchless device control
+   - Elderly users who find traditional smart-home apps difficult
+
+2. Secondary Users:
+   - Smart home enthusiasts seeking touchless control (cooking, exercising)
+   - Industrial/cleanroom workers operating in touch-restricted environments
+   - Healthcare workers needing hands-free device interaction
+
+3. Academic Stakeholders:
+   - Project supervisor/guide
+   - Course coordinator (21CSP401L/21CSP402L)
+   - University evaluation panel
+
+4. Technical Stakeholders:
+   - Open-source community (MediaPipe, Ollama, OpenCV)
+   - Accessibility technology researchers
+
+5. Beneficiary Organizations:
+   - Hospitals and rehabilitation centers
+   - Assistive technology NGOs
+   - Smart home device manufacturers (future integration partners)
+
+================================================================================
+                   DIVISION OF WORK AND CONTRIBUTORS
+================================================================================
+
+Time Period    | Activities / Components       | Individual        | Joint
+               |                               | Contributor       | Contributors
+From    To     |                               | (Name/Reg No.)    | (Name/Reg No.)
+-------------- | ----------------------------- | ----------------- | ----------------
+____    ____   | Literature survey & problem   | _______________   | _______________
+               | definition; study of existing |                   |
+               | gesture recognition systems   |                   |
+               |                               |                   |
+____    ____   | Technology stack selection     | _______________   | _______________
+               | (MediaPipe, Ollama, Tkinter); |                   |
+               | environment setup; initial    |                   |
+               | requirements gathering        |                   |
+               |                               |                   |
+____    ____   | config.py — Central           | _______________   | _______________
+               | configuration module;         |                   |
+               | gesture mappings, device      |                   |
+               | definitions, UI theme         |                   |
+               |                               |                   |
+____    ____   | gesture_engine.py — MediaPipe | _______________   | _______________
+               | hand landmarker integration,  |                   |
+               | rule-based gesture classifier,|                   |
+               | temporal smoothing buffer     |                   |
+               |                               |                   |
+____    ____   | gesture_vocabulary.py —        | _______________   | _______________
+               | 9-page vocabulary system,     |                   |
+               | combo detection, spelling     |                   |
+               | mode, sentence builder        |                   |
+               |                               |                   |
+____    ____   | iot_controller.py — IoT       | _______________   | _______________
+               | device simulation, device     |                   |
+               | state management, gesture-    |                   |
+               | to-action mapping             |                   |
+               |                               |                   |
+____    ____   | llama_engine.py — Ollama      | _______________   | _______________
+               | LLM integration, thread-safe  |                   |
+               | async chat, offline fallback  |                   |
+               |                               |                   |
+____    ____   | tts_engine.py — Text-to-      | _______________   | _______________
+               | Speech engine with pyttsx3,   |                   |
+               | background worker thread,     |                   |
+               | non-blocking queue            |                   |
+               |                               |                   |
+____    ____   | audio_player.py — Sound       | _______________   | _______________
+               | effects module using winsound |                   |
+               |                               |                   |
+____    ____   | ui_app.py — Main Tkinter GUI, | _______________   | _______________
+               | two-mode interface, camera    |                   |
+               | loop, gesture dispatch,       |                   |
+               | IoT dashboard, chat panel     |                   |
+               |                               |                   |
+____    ____   | main.py — Entry point,        | _______________   | _______________
+               | integration testing, end-to-  |                   |
+               | end system validation         |                   |
+               |                               |                   |
+____    ____   | UI/UX refinement, bug fixes,  | _______________   | _______________
+               | performance optimization,     |                   |
+               | documentation & README        |                   |
+               |                               |                   |
+____    ____   | Final testing, demo           | _______________   | _______________
+               | preparation, report writing,  |                   |
+               | presentation slides           |                   |
+
+================================================================================
+         SUMMARY RECORD OF MAJOR PROGRESS MEETINGS (SPRINT 1)
+================================================================================
+
+Working Title: Real-Time Hand Gesture Recognition Using Computer Vision
+               and Deep Learning
+
+Meeting  | Progress Since    | Agreed Programme    | Other Issues    | Next
+Date &   | Last Meeting      | of Work & Target    |                 | Meeting
+Supervisor|                  | Dates               |                 | Date
+---------|-------------------|---------------------|-----------------|--------
+____     | • Initial project | • Finalize tech     | • Need webcam   | ____
+         |   proposal        |   stack by ____     |   for testing   |
+         |   submitted       | • Complete          | • Install       |
+         | • Literature      |   literature survey |   Python 3.10+  |
+         |   review of       |   by ____           |   & MediaPipe   |
+         |   MediaPipe,      | • Set up dev        |   environment   |
+         |   gesture recog.  |   environment       |                 |
+         |   systems studied | • Begin config.py   |                 |
+         |                   |   & gesture_engine  |                 |
+         |                   |                     |                 |
+---------|-------------------|---------------------|-----------------|--------
+____     | • Environment     | • Complete gesture  | • MediaPipe     | ____
+         |   setup done      |   engine with all   |   model file    |
+         | • config.py       |   11 gestures       |   (hand_land-   |
+         |   completed with  | • Implement         |   marker.task)  |
+         |   all gesture     |   temporal          |   to be         |
+         |   mappings & IoT  |   smoothing         |   bundled       |
+         |   device defs     | • Start IoT         | • Test with     |
+         | • Basic hand      |   controller        |   different     |
+         |   detection       | • Target: ____      |   lighting      |
+         |   working         |                     |   conditions    |
+         |                   |                     |                 |
+---------|-------------------|---------------------|-----------------|--------
+____     | • gesture_engine  | • Implement         | • Need to test  | ____
+         |   with 11 gesture |   vocabulary system |   cooldown      |
+         |   classification  | • Build IoT         |   timing for    |
+         |   complete        |   dashboard UI      |   practical     |
+         | • Temporal        | • Target: ____      |   usability     |
+         |   smoothing (7-   |                     |                 |
+         |   frame buffer)   |                     |                 |
+         |   implemented     |                     |                 |
+         | • iot_controller  |                     |                 |
+         |   with 6 devices  |                     |                 |
+         |   working         |                     |                 |
+
+================================================================================
+         SUMMARY RECORD OF MAJOR PROGRESS MEETINGS (SPRINT 2)
+================================================================================
+
+Working Title: Real-Time Hand Gesture Recognition Using Computer Vision
+               and Deep Learning
+
+Meeting  | Progress Since    | Agreed Programme    | Other Issues    | Next
+Date &   | Last Meeting      | of Work & Target    |                 | Meeting
+Supervisor|                  | Dates               |                 | Date
+---------|-------------------|---------------------|-----------------|--------
+____     | • gesture_vocab-  | • Build LLaMA       | • Ollama        | ____
+         |   ulary.py done   |   engine with       |   installation  |
+         |   (9 pages, combo |   Ollama integration|   optional —    |
+         |   detection,      | • Implement TTS     |   need fallback |
+         |   spelling mode)  |   engine            |   responses     |
+         | • IoT dashboard   | • Start Mode 2      | • pyttsx3 voice |
+         |   UI with device  |   chat panel UI     |   selection     |
+         |   cards working   | • Target: ____      |   may vary by   |
+         | • Mode 1 fully    |                     |   system        |
+         |   functional      |                     |                 |
+         |                   |                     |                 |
+---------|-------------------|---------------------|-----------------|--------
+____     | • llama_engine.py | • Complete Mode 2   | • LLM response  | ____
+         |   done (Ollama    |   chat UI           |   time ~2-3s    |
+         |   API, thread-    | • Integrate TTS     |   with tiny-    |
+         |   safe, fallback) |   toggle            |   llama; async  |
+         | • tts_engine.py   | • Add audio_player  |   polling       |
+         |   with background |   sound effects     |   needed        |
+         |   worker thread   | • Target: ____      |                 |
+         | • audio_player.py |                     |                 |
+         |   completed       |                     |                 |
+         |                   |                     |                 |
+---------|-------------------|---------------------|-----------------|--------
+____     | • Mode 2 chat     | • Full integration  | • Test both     | ____
+         |   panel complete  |   testing           |   modes         |
+         | • TTS integrated  | • Fix edge cases    |   extensively   |
+         | • Both modes      | • UI polish         | • Prepare       |
+         |   switchable      | • Target: ____      |   Sprint 2      |
+         |                   |                     |   demo          |
+
+================================================================================
+         SUMMARY RECORD OF MAJOR PROGRESS MEETINGS (SPRINT 3)
+================================================================================
+
+Working Title: Real-Time Hand Gesture Recognition Using Computer Vision
+               and Deep Learning
+
+Meeting  | Progress Since    | Agreed Programme    | Other Issues    | Next
+Date &   | Last Meeting      | of Work & Target    |                 | Meeting
+Supervisor|                  | Dates               |                 | Date
+---------|-------------------|---------------------|-----------------|--------
+____     | • Full system     | • Performance       | • FPS drops     | ____
+         |   integration     |   optimization      |   on low-end    |
+         |   complete        | • Bug fixes from    |   machines —    |
+         | • End-to-end flow |   testing feedback  |   optimize      |
+         |   working: Camera | • Begin documenta-  |   frame         |
+         |   → Gesture →     |   tion & README     |   processing    |
+         |   IoT/Chat → TTS  | • Target: ____      |                 |
+         | • Dark theme UI   |                     |                 |
+         |   polished        |                     |                 |
+         |                   |                     |                 |
+---------|-------------------|---------------------|-----------------|--------
+____     | • Bug fixes done  | • Final report      | • Prepare       | ____
+         | • README.md       |   writing           |   presentation  |
+         |   completed       | • Architecture      |   slides (16    |
+         | • Architecture    |   diagram finalized |   slides)       |
+         |   diagram created | • Demo preparation  | • Practice      |
+         | • Performance     | • Target: ____      |   live demo     |
+         |   optimized       |                     |   flow          |
+         |   (~30 FPS)       |                     |                 |
+         |                   |                     |                 |
+---------|-------------------|---------------------|-----------------|--------
+____     | • Final report    | • Final submission  | • Backup all    | N/A
+         |   completed       | • Panel presentation|   code &        |
+         | • Presentation    |   & live demo       |   documentation |
+         |   slides ready    | • Target: ____      | • Ensure app    |
+         | • Live demo       |                     |   runs on demo  |
+         |   tested &        |                     |   laptop        |
+         |   working         |                     |                 |
+
+================================================================================
+              WORKSHEET / DATA COLLECTION / OBSERVATION
+================================================================================
+
+1. GESTURE RECOGNITION ACCURACY OBSERVATIONS
+---------------------------------------------
+
+Gesture          | Total  | Correct | Incorrect | Accuracy | Avg
+                 | Tests  | Detections | Detections |  (%)  | Confidence
+-----------------+--------+-----------+-----------+---------+-----------
+Thumbs Up        |  ___   |   ___     |   ___     |  ___    |  ___
+Thumbs Down      |  ___   |   ___     |   ___     |  ___    |  ___
+Open Palm        |  ___   |   ___     |   ___     |  ___    |  ___
+Fist             |  ___   |   ___     |   ___     |  ___    |  ___
+Peace            |  ___   |   ___     |   ___     |  ___    |  ___
+Pointing         |  ___   |   ___     |   ___     |  ___    |  ___
+OK Sign          |  ___   |   ___     |   ___     |  ___    |  ___
+Rock             |  ___   |   ___     |   ___     |  ___    |  ___
+Pinch            |  ___   |   ___     |   ___     |  ___    |  ___
+Pinky            |  ___   |   ___     |   ___     |  ___    |  ___
+Three            |  ___   |   ___     |   ___     |  ___    |  ___
+-----------------+--------+-----------+-----------+---------+-----------
+OVERALL          |  ___   |   ___     |   ___     |  ___    |  ___
+
+
+2. SYSTEM PERFORMANCE METRICS
+------------------------------
+
+Metric                              | Value
+------------------------------------+-----------
+Average FPS (frames per second)     |  ~30
+MediaPipe Detection Confidence      |  0.5
+MediaPipe Tracking Confidence       |  0.4
+Gesture Confidence Threshold        |  0.40
+Temporal Buffer Size (frames)       |  7 (configurable via GESTURE_BUFFER_SIZE)
+Gesture Cooldown Period             |  1.0 second
+Camera Resolution                   |  640 × 480
+Ollama Response Time (TinyLLaMA)    |  ~2-5 seconds
+TTS Speech Rate                     |  175 words/min
+LLM Context Window                  |  512 tokens
+LLM Max Prediction Tokens           |  40
+
+
+3. LIGHTING CONDITION TESTS
+-----------------------------
+
+Condition              | Detection | Gesture      | Notes
+                       | Rate (%)  | Accuracy (%) |
+-----------------------+-----------+--------------+---------------------------
+Bright indoor light    |   ___     |    ___       | Optimal performance
+Normal indoor light    |   ___     |    ___       | Standard operating condition
+Dim indoor light       |   ___     |    ___       | Reduced accuracy expected
+Backlit (window behind)|   ___     |    ___       | Hand silhouette may cause
+                       |           |              | misclassification
+Side lighting          |   ___     |    ___       | Shadows may affect landmarks
+
+
+4. IOT DEVICE CONTROL OBSERVATIONS
+------------------------------------
+
+Device               | Gesture      | Expected    | Observed  | Latency | Pass/
+                     |              | Action      | Action    | (ms)    | Fail
+---------------------+--------------+-------------+-----------+---------+------
+Smart Light          | Thumbs Up    | Turn ON     |   ___     |  ___    | ___
+Smart Light          | Thumbs Down  | Turn OFF    |   ___     |  ___    | ___
+Smart Fan            | Peace        | Toggle      |   ___     |  ___    | ___
+All Devices          | Open Palm    | All ON      |   ___     |  ___    | ___
+All Devices          | Fist         | All OFF     |   ___     |  ___    | ___
+Device Selection     | Pointing     | Select Next |   ___     |  ___    | ___
+Selected Device      | OK Sign      | Toggle      |   ___     |  ___    | ___
+Smart Speaker        | Rock         | Music Toggle|   ___     |  ___    | ___
+AC                   | Pinch        | AC Toggle   |   ___     |  ___    | ___
+
+
+5. CHAT MODE OBSERVATIONS (MODE 2)
+------------------------------------
+
+Test Scenario              | Gesture Sequence         | Expected    | LLM     | TTS
+                           |                          | Sentence    | Response| Works?
+---------------------------+--------------------------+-------------+---------+------
+Simple greeting            | Open Palm → OK Sign      | "Hello"     |  ___    | ___
+Agreement                  | Thumbs Up → OK Sign      | "Yes, I     |  ___    | ___
+                           |                          |  agree"     |         |
+Multi-word message         | Open Palm → Peace →      | "Hello.     |  ___    | ___
+                           | OK Sign                  |  Please     |         |
+                           |                          |  explain    |         |
+                           |                          |  it simply" |         |
+Combo gesture              | Open Palm + Thumbs Up    | "Hello! How |  ___    | ___
+                           | (within 1s)              |  are you?"  |         |
+Spelling mode              | Switch to Letter page →  | Spelled     |  ___    | ___
+                           | gestures for letters     | word        |         |
+Clear buffer               | Fist                     | Buffer      |  ___    | ___
+                           |                          | cleared     |         |
+
+
+6. VOCABULARY PAGE COVERAGE
+-----------------------------
+
+Page # | Page Name              | # Gestures | Sample Mappings
+-------+------------------------+------------+---------------------------
+1      | Greetings & Basics     |     ___    | open_palm→Hello,
+       |                        |            | thumbs_up→Yes
+2      | Questions              |     ___    | pointing→What is this?,
+       |                        |            | peace→How does it work?
+3      | Actions & Requests     |     ___    | thumbs_up→Please do it,
+       |                        |            | fist→Stop
+4      | Feelings & Responses   |     ___    | thumbs_up→I'm happy,
+       |                        |            | thumbs_down→I'm not okay
+5      | Topics                 |     ___    | pointing→Technology,
+       |                        |            | peace→Science
+6      | Letters A–G            |     ___    | Gesture-to-letter mapping
+7      | Letters H–N            |     ___    | Gesture-to-letter mapping
+8      | Letters O–U            |     ___    | Gesture-to-letter mapping
+9      | Letters V–Z + Space    |     ___    | Gesture-to-letter mapping
+
+
+7. TECHNOLOGY STACK DETAILS
+----------------------------
+
+Component          | Library/Tool   | Version   | Purpose
+-------------------+----------------+-----------+-----------------------------
+Hand Detection     | MediaPipe      | ≥ 0.10.0  | 21-landmark hand tracking
+Computer Vision    | OpenCV         | ≥ 4.8.0   | Camera capture, frame
+                   |                |           | processing, drawing
+GUI Framework      | Tkinter        | Built-in  | Desktop UI (dark theme)
+Image Processing   | Pillow         | ≥ 10.0.0  | OpenCV→Tkinter image
+                   |                |           | conversion
+LLM Backend        | Ollama         | Latest    | Local LLaMA model server
+                   | (TinyLLaMA)    |           |
+Text-to-Speech     | pyttsx3        | ≥ 2.90    | Offline TTS with voice
+                   |                |           | selection
+HTTP Client        | Requests       | ≥ 2.31.0  | Ollama API communication
+Numerical          | NumPy          | ≥ 1.24.0  | Array operations for
+                   |                |           | landmark processing
+Language           | Python         | 3.10+     | Core programming language
+
+
+8. MODULE SIZE & COMPLEXITY
+----------------------------
+
+Module                  | Lines of | Classes | Functions | Key Role
+                        | Code     |         |           |
+------------------------+----------+---------+-----------+---------------------
+ui_app.py               |   767    |    1    |   25+     | Central orchestrator
+gesture_vocabulary.py   |   330    |    1    |   12+     | Vocabulary system
+gesture_engine.py       |   223    |    1    |    6      | Hand detection &
+                        |          |         |           | classification
+llama_engine.py         |   175    |    1    |    5      | LLM integration
+iot_controller.py       |   155    |    2    |    8      | IoT device simulation
+tts_engine.py           |    72    |    1    |    5      | Text-to-Speech
+audio_player.py         |    35    |    0    |    2      | Sound effects
+config.py               |   ~100   |    0    |    0      | Constants & mappings
+main.py                 |    ~10   |    0    |    1      | Entry point
+------------------------+----------+---------+-----------+---------------------
+TOTAL                   | ~1,867   |    7    |   64+     |
+
+================================================================================
+                    JOURNAL PUBLICATION DETAILS
+================================================================================
+
+Proposed Title:
+  "Real-Time Hand Gesture Recognition for Dual-Mode Interaction:
+   IoT Smart-Home Control and LLM-Based Conversational Chat Using
+   MediaPipe and Local Language Models"
+
+Target Journals / Conferences:
+  1. IEEE International Conference on Computer Vision (ICCV) — Workshop Track
+  2. ACM SIGACCESS Conference on Computers and Accessibility (ASSETS)
+  3. International Journal of Human-Computer Interaction (IJHCI)
+  4. IEEE Access (Open Access)
+  5. Journal of Ambient Intelligence and Humanized Computing (Springer)
+  6. International Conference on Intelligent User Interfaces (IUI)
+
+Keywords:
+  Hand Gesture Recognition, MediaPipe, Computer Vision, IoT Control,
+  Large Language Model, Augmentative and Alternative Communication (AAC),
+  Human-Computer Interaction, Accessibility, Real-Time Systems,
+  Rule-Based Classification, Touchless Interaction
+
+Abstract (Draft):
+  This paper presents a real-time hand gesture recognition system that
+  enables dual-mode touchless interaction through a standard webcam. The
+  system employs MediaPipe's 21-landmark hand detection pipeline coupled
+  with an explainable rule-based gesture classifier that recognizes 11
+  static hand gestures with temporal smoothing for robust detection. The
+  application operates in two modes: (1) IoT Smart-Home Control, where
+  gestures directly control simulated smart-home devices, and (2) LLM-
+  Based Conversational Chat, where a novel 9-page gesture vocabulary
+  system with combo detection and spelling mode enables users to construct
+  sentences that are sent to a locally hosted Large Language Model
+  (TinyLLaMA via Ollama) for conversational AI responses with text-to-
+  speech output. The system runs entirely offline, ensuring user privacy,
+  and achieves real-time performance at approximately 30 FPS. This work
+  demonstrates a practical integration of computer vision, natural language
+  processing, and IoT paradigms for accessibility-focused human-computer
+  interaction.
+
+Publication Status:  [ ] Draft  [ ] Submitted  [ ] Under Review  [ ] Accepted
+
+================================================================================
